@@ -1,0 +1,50 @@
+# Credentials & Secrets
+credentials.json
+token.json
+*.pem
+*.key
+
+# Virtual Environments
+.venv/
+odoo-venv/
+AI_EMPLOYEE/odoo/odoo-venv/
+__pycache__/
+*.py[cod]
+
+# Logs
+logs/*.txt
+logs/*.log
+*.log
+
+# WhatsApp Session
+whatsapp_session/
+*.png
+*.jpg
+*.jpeg
+
+# Odoo Database
+*.db.sqlite3
+filestore/
+
+# System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+
+# PDFs and Invoices (sensitive)
+*.pdf
+INV_*.pdf
+
+# Screenshots
+Screenshot*.png
