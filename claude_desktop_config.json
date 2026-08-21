@@ -1,0 +1,78 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "disabled": false,
+      "alwaysAllow": [],
+      "env": {}
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "disabled": false,
+      "alwaysAllow": [],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "YOUR_GITHUB_PERSONAL_ACCESS_TOKEN"
+      }
+    },
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "disabled": false,
+      "alwaysAllow": [],
+      "env": {}
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "disabled": false,
+      "alwaysAllow": [],
+      "env": {}
+    },
+    "puppeteer": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "disabled": false,
+      "alwaysAllow": [],
+      "env": {}
+    },
+    "azure": {
+      "command": "npx",
+      "args": ["-y", "@azure/mcp", "server", "start"],
+      "disabled": true,
+      "alwaysAllow": [],
+      "env": {
+        "AZURE_SUBSCRIPTION_ID": "YOUR_AZURE_SUBSCRIPTION_ID"
+      }
+    },
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp",
+      "transport": "http",
+      "disabled": true,
+      "alwaysAllow": [],
+      "env": {
+        "SUPABASE_URL": "YOUR_SUPABASE_URL",
+        "SUPABASE_ANON_KEY": "YOUR_SUPABASE_ANON_KEY"
+      }
+    },
+    "notion": {
+      "url": "https://mcp.notion.com/mcp",
+      "transport": "http",
+      "disabled": true,
+      "alwaysAllow": [],
+      "env": {
+        "NOTION_API_KEY": "YOUR_NOTION_API_KEY"
+      }
+    },
+    "zapier": {
+      "url": "https://mcp.zapier.com/mcp",
+      "transport": "http",
+      "disabled": true,
+      "alwaysAllow": [],
+      "env": {
+        "ZAPIER_API_KEY": "YOUR_ZAPIER_API_KEY"
+      }
+    }
+  }
+}

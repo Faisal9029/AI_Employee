@@ -13,17 +13,17 @@ from email import encoders
 import os
 from datetime import datetime
 
-# Configuration
-URL = "http://localhost:8069"
-DB = "ai_employee_db"  # Database name
-USERNAME = "admin"
-PASSWORD = "admin123"
+# Configuration - override via environment variables, don't hardcode secrets
+URL = os.environ.get("ODOO_URL", "http://localhost:8069")
+DB = os.environ.get("ODOO_DB", "ai_employee_db")
+USERNAME = os.environ.get("ODOO_USERNAME", "admin")
+PASSWORD = os.environ.get("ODOO_PASSWORD", "admin123")
 
 # Email configuration
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
-SENDER_EMAIL = "faisalsharif0344@gmail.com"
-SENDER_PASSWORD = ""  # App password required
+SENDER_EMAIL = os.environ.get("SENDER_EMAIL", "faisalsharif0344@gmail.com")
+SENDER_PASSWORD = os.environ.get("SENDER_APP_PASSWORD", "")  # Gmail app password
 
 def connect_to_odoo():
     """Connect and authenticate to Odoo"""

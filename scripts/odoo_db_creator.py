@@ -3,16 +3,17 @@
 Odoo Invoice Creator - Full Automated
 Creates database, installs accounting, creates invoice - all via scripts
 """
+import os
 import xmlrpc.client
 import requests
 import time
 from datetime import datetime
 
-URL = "http://localhost:8069"
-DB = "ai_employee_db"
-MASTER_PWD = "admin123"
-EMAIL = "admin"
-PASSWORD = "admin123"
+URL = os.environ.get("ODOO_URL", "http://localhost:8069")
+DB = os.environ.get("ODOO_DB", "ai_employee_db")
+MASTER_PWD = os.environ.get("ODOO_MASTER_PASSWORD", "admin123")
+EMAIL = os.environ.get("ODOO_USERNAME", "admin")
+PASSWORD = os.environ.get("ODOO_PASSWORD", "admin123")
 
 def create_database():
     """Create database via HTTP"""

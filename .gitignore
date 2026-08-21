@@ -1,6 +1,7 @@
 # Credentials & Secrets
 credentials.json
 token.json
+.env
 *.pem
 *.key
 
@@ -18,6 +19,7 @@ logs/*.log
 
 # WhatsApp Session
 whatsapp_session/
+.whatsapp_seen.json
 *.png
 *.jpg
 *.jpeg

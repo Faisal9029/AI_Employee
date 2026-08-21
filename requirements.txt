@@ -1,0 +1,13 @@
+# Gmail integration
+google-api-python-client
+google-auth
+google-auth-oauthlib
+
+# WhatsApp / LinkedIn / Facebook / X watchers & posters (browser automation)
+playwright
+
+# Odoo DB setup helper (odoo_db_creator.py)
+requests
+
+# dashboard_server.py process status check
+psutil

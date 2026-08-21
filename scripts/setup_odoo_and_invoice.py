@@ -9,9 +9,9 @@ import xmlrpc.client
 import sys
 import os
 
-URL = "http://localhost:8069"
-DB = "odoo"
-ADMIN_PASSWORD = "admin123"
+URL = os.environ.get("ODOO_URL", "http://localhost:8069")
+DB = os.environ.get("ODOO_DB", "odoo")
+ADMIN_PASSWORD = os.environ.get("ODOO_PASSWORD", "admin123")
 
 def open_database_manager():
     """Open Odoo database manager in browser"""

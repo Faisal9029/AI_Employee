@@ -1,5 +1,7 @@
 # whatsapp_watcher.py - Final version (no duplicates, reliable detection)
 import time
+import json
+import hashlib
 import logging
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -8,15 +10,42 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 class WhatsAppWatcher:
+    # Keeps to the keyword list in Company_Handbook.md - generic words like
+    # "help"/"price"/"quote" were flooding Needs_Action with false positives.
+    KEYWORDS = ['urgent', 'asap', 'invoice', 'payment', 'bhej', 'jaldi']
+
     def __init__(self, vault_path: str, session_path: str = "whatsapp_session"):
         self.vault_path = Path(vault_path).resolve()
         self.needs_action = self.vault_path / 'Needs_Action'
         self.needs_action.mkdir(exist_ok=True)
         self.session_path = Path(session_path)
         self.session_path.mkdir(exist_ok=True)
-        self.keywords = ['urgent', 'asap', 'invoice', 'payment', 'help', 'price', 'quote', 'bhej', 'karna', 'jaldi', 'payment', 'urgent', 'invoice']
+        self.keywords = self.KEYWORDS
         self.check_interval = 30
-        self.processed_texts = set()  # Duplicate rokne ke liye (text hash)
+        # Persisted to disk so a restart doesn't recreate duplicate files
+        # for messages already turned into an action item.
+        self.seen_path = self.vault_path / '.whatsapp_seen.json'
+        self.processed_texts = self._load_seen()
+
+    def _load_seen(self) -> set:
+        if self.seen_path.exists():
+            try:
+                return set(json.loads(self.seen_path.read_text()))
+            except (json.JSONDecodeError, OSError):
+                logger.warning("Could not read %s, starting fresh", self.seen_path)
+        return set()
+
+    def _save_seen(self):
+        try:
+            self.seen_path.write_text(json.dumps(list(self.processed_texts)))
+        except OSError as e:
+            logger.warning("Could not persist seen-messages file: %s", e)
+
+    @staticmethod
+    def _text_hash(text: str) -> str:
+        # hashlib instead of hash() - Python's built-in hash() is salted per
+        # process (PYTHONHASHSEED), so it can't be compared across restarts.
+        return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
     def run(self):
         logger.info(f"Starting WhatsApp Watcher in vault: {self.vault_path}")
@@ -45,18 +74,23 @@ class WhatsAppWatcher:
             logger.info("Monitoring shuru! Naye urgent messages pe file banayega (duplicates skip)")
             while True:
                 try:
-                    # All possible chat/message elements
+                    # Only actual chat-list rows / message bubbles - the old
+                    # catch-all "span, div" matched almost every element on
+                    # the page and flooded Needs_Action with noise.
                     elements = page.query_selector_all(
-                        '[data-testid="cell-frame-container"], [data-testid="chat-list-item"], [data-testid="msg-container"], [data-testid="message-incoming"], [data-testid="message-outgoing"], [aria-label*="unread"], div[role="listitem"], span, div'
+                        '[data-testid="cell-frame-container"], [data-testid="chat-list-item"], '
+                        '[data-testid="msg-container"], [data-testid="message-incoming"], '
+                        '[data-testid="message-outgoing"], [aria-label*="unread"]'
                     )
                     for elem in elements:
-                        text_elem = elem.query_selector('[data-testid="msg-preview"], [data-testid="message-content"], span, div')
+                        text_elem = elem.query_selector('[data-testid="msg-preview"], [data-testid="message-content"]')
                         text = text_elem.inner_text().lower().strip() if text_elem else elem.inner_text().lower().strip()
                         if text and any(kw in text for kw in self.keywords):
-                            text_hash = hash(text)
+                            text_hash = self._text_hash(text)
                             if text_hash in self.processed_texts:
                                 continue  # duplicate skip
                             self.processed_texts.add(text_hash)
+                            self._save_seen()
                             logger.info(f"New urgent message mila: {text[:100]}...")
                             self.create_action_file(text, elem)
                 except Exception as e:
