@@ -22,6 +22,9 @@
    - If confidence < 80%
    - If human approval needed
    - Add clear reason for escalation
+   - Implemented in `scripts/process_emails_with_qwen.py` - Qwen reports a
+     CONFIDENCE score per item; anything under 80% (or unreported) moves to
+     Pending_Approval instead of Done
 
 ---
 
@@ -85,3 +88,4 @@
 |------|--------|
 | 2026-03-01 | Initial version |
 | 2026-03-03 | Vault structure update |
+| 2026-08-27 | Noted where confidence-escalation rule is actually implemented |

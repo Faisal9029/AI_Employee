@@ -1,7 +1,5 @@
 #!/bin/bash
+# Launches all watchers + the processing daemon under supervisor.py, which
+# restarts any of them that crash instead of leaving them dead silently.
 cd "$(dirname "$0")"
-echo "Starting Gmail Watcher..."
-python3 gmail_watcher.py &
-echo "Starting WhatsApp Watcher..."
-python3 whatsapp_watcher.py &
-echo "All watchers started."
+python3 supervisor.py

@@ -14,11 +14,17 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(level
 logger = logging.getLogger(__name__)
 
 class BaseWatcher:
+    ERROR_ALERT_THRESHOLD = 5  # consecutive failures before raising an alert flag
+
     def __init__(self, vault_path: str, check_interval: int = 60):
         self.vault_path = Path(vault_path).resolve()  # absolute path better
         self.needs_action = self.vault_path / 'Needs_Action'
         self.needs_action.mkdir(exist_ok=True)
         self.check_interval = check_interval
+        self.consecutive_errors = 0
+        alert_dir = self.vault_path / 'logs'
+        alert_dir.mkdir(exist_ok=True)
+        self.alert_path = alert_dir / f'{self.__class__.__name__}_alert.flag'
 
     def run(self):
         logger.info(f"Starting watcher in vault: {self.vault_path}")
@@ -29,9 +35,26 @@ class BaseWatcher:
                     logger.info(f"Found {len(items)} new items to process")
                 for item in items:
                     self.create_action_file(item)
+                self._on_success()
             except Exception as e:
                 logger.error(f"Watcher loop error: {e}", exc_info=True)
+                self._on_error(str(e))
             time.sleep(self.check_interval)
+
+    def _on_success(self):
+        if self.consecutive_errors:
+            logger.info("Recovered after errors - clearing alert flag")
+        self.consecutive_errors = 0
+        if self.alert_path.exists():
+            self.alert_path.unlink()
+
+    def _on_error(self, reason: str):
+        self.consecutive_errors += 1
+        if self.consecutive_errors >= self.ERROR_ALERT_THRESHOLD:
+            logger.critical(f"{self.consecutive_errors} consecutive errors - writing alert flag")
+            self.alert_path.write_text(
+                f"{datetime.now().isoformat()} - {self.consecutive_errors} consecutive errors\nLast error: {reason}\n"
+            )
 
     def check_for_updates(self) -> list:
         raise NotImplementedError

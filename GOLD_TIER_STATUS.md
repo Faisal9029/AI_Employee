@@ -257,6 +257,38 @@ Your 24/7 AI-powered digital employee
 
 ---
 
+## 🔧 POST-HACKATHON REVIEW (2026-08-27)
+
+A full review found the watchers had no crash recovery, the AI processing
+step (`process_emails_with_qwen.py`) was disconnected from the watchers
+and pointed at a broken path, the confidence-escalation rule in
+`Company_Handbook.md` was never actually implemented, and the backlog
+folders (`Needs_Action`, `Done`, `Plans`) only ever grew. Fixed, in this
+priority order (stabilize before adding new channels):
+
+1. **Crash recovery** - `scripts/supervisor.py` launches
+   `gmail_watcher.py`, `whatsapp_watcher.py`, and
+   `process_emails_with_qwen.py` together and restarts any that crash
+   (with backoff, and gives up after 5 crashes in 5 minutes instead of
+   looping forever). `start_watchers.sh` now calls it.
+2. **Health alerting** - both watchers track consecutive errors and write
+   `logs/<Watcher>_alert.flag` after 5 in a row; the dashboard's
+   `/api/dashboard` response now includes an `alerts` field surfacing
+   these.
+3. **AI processing wired to run continuously** - `process_emails_with_qwen.py`
+   had a hardcoded, nonexistent vault path (`/mnt/d/AI_Employee/AI_Employee`)
+   so it silently did nothing. Fixed to resolve the real repo root, and
+   turned into a daemon that sweeps `Needs_Action` every 5 minutes instead
+   of requiring a manual one-off run.
+4. **Confidence-based escalation implemented** - per `Company_Handbook.md`,
+   items Qwen is under 80% confident about (or that don't report a
+   confidence score at all) are now moved to `Pending_Approval` instead of
+   `Done`, so uncertain automation gets a human check instead of silently
+   completing.
+5. **Backlog archiving** - `scripts/archive_old_items.py` moves `Done`/`Plans`
+   items older than 30 days into `Archive/<folder>/<YYYY-MM>/`. Run
+   manually or schedule weekly - nothing calls it automatically yet.
+
 ## 🎯 POST-HACKATHON ROADMAP
 
 ### Phase 1: Production Ready

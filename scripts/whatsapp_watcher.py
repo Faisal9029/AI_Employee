@@ -3,6 +3,7 @@ import time
 import json
 import hashlib
 import logging
+from datetime import datetime
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -13,6 +14,7 @@ class WhatsAppWatcher:
     # Keeps to the keyword list in Company_Handbook.md - generic words like
     # "help"/"price"/"quote" were flooding Needs_Action with false positives.
     KEYWORDS = ['urgent', 'asap', 'invoice', 'payment', 'bhej', 'jaldi']
+    ERROR_ALERT_THRESHOLD = 5  # consecutive failures before raising an alert flag
 
     def __init__(self, vault_path: str, session_path: str = "whatsapp_session"):
         self.vault_path = Path(vault_path).resolve()
@@ -26,6 +28,10 @@ class WhatsAppWatcher:
         # for messages already turned into an action item.
         self.seen_path = self.vault_path / '.whatsapp_seen.json'
         self.processed_texts = self._load_seen()
+        self.consecutive_errors = 0
+        alert_dir = self.vault_path / 'logs'
+        alert_dir.mkdir(exist_ok=True)
+        self.alert_path = alert_dir / 'WhatsAppWatcher_alert.flag'
 
     def _load_seen(self) -> set:
         if self.seen_path.exists():
@@ -93,8 +99,10 @@ class WhatsAppWatcher:
                             self._save_seen()
                             logger.info(f"New urgent message mila: {text[:100]}...")
                             self.create_action_file(text, elem)
+                    self._on_success()
                 except Exception as e:
                     logger.error(f"Loop error: {e}")
+                    self._on_error(str(e))
                 time.sleep(self.check_interval)
 
             browser.close()
@@ -122,6 +130,21 @@ status: pending
         filepath.write_text(content)
         logger.info(f"File bani: {filepath}")
         print(f"[SUCCESS] Urgent WhatsApp message file bani: {filepath}")
+
+    def _on_success(self):
+        if self.consecutive_errors:
+            logger.info("Recovered after errors - clearing alert flag")
+        self.consecutive_errors = 0
+        if self.alert_path.exists():
+            self.alert_path.unlink()
+
+    def _on_error(self, reason: str):
+        self.consecutive_errors += 1
+        if self.consecutive_errors >= self.ERROR_ALERT_THRESHOLD:
+            logger.critical(f"{self.consecutive_errors} consecutive errors - writing alert flag")
+            self.alert_path.write_text(
+                f"{datetime.now().isoformat()} - {self.consecutive_errors} consecutive errors\nLast error: {reason}\n"
+            )
 
 if __name__ == "__main__":
     try:

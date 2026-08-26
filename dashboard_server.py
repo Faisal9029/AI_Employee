@@ -42,8 +42,29 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             'folders': self.get_folder_status(),
             'recent': self.get_recent_activity(),
             'pending': self.get_pending_items(),
-            'logs': self.get_logs()
+            'logs': self.get_logs(),
+            'alerts': self.get_alerts()
         }
+
+    def get_alerts(self):
+        """Surface watcher alert flags (written after N consecutive failures)"""
+        alerts = []
+        logs_dir = os.path.join(BASE_DIR, 'logs')
+        if not os.path.isdir(logs_dir):
+            return alerts
+        for filename in os.listdir(logs_dir):
+            if filename.endswith('_alert.flag'):
+                path = os.path.join(logs_dir, filename)
+                try:
+                    with open(path, 'r', encoding='utf-8') as f:
+                        detail = f.read().strip()
+                except OSError:
+                    detail = ''
+                alerts.append({
+                    'source': filename.replace('_alert.flag', ''),
+                    'detail': detail
+                })
+        return alerts
     
     def get_service_status(self):
         """Check which Python processes are running"""
