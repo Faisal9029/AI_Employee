@@ -1,9 +1,9 @@
-# ralph_loop.py - Simple Ralph Wiggum loop for Qwen
+# ralph_loop.py - Simple Ralph Wiggum loop for Claude Code CLI
 import subprocess
 import time
 
-MAX_ITERATIONS = 50  # safety cap - stop instead of looping forever if Qwen never says TASK COMPLETE
-CALL_TIMEOUT_SECONDS = 120  # safety cap - don't hang forever on one Qwen call
+MAX_ITERATIONS = 50  # safety cap - stop instead of looping forever if Claude never says TASK COMPLETE
+CALL_TIMEOUT_SECONDS = 120  # safety cap - don't hang forever on one Claude call
 
 task_prompt = """
 Tum AI Employee ho. Ralph Wiggum loop mein kaam karo.
@@ -18,18 +18,18 @@ print("Task: Process Needs_Action folder")
 for iteration in range(1, MAX_ITERATIONS + 1):
     print(f"\n--- Iteration {iteration}/{MAX_ITERATIONS} ---")
     try:
-        # Qwen ko prompt bhejo (tumhara Qwen command change kar lo agar alag hai)
+        # Claude Code CLI ko non-interactive mode (-p) mein prompt bhejo
         result = subprocess.run(
-            ["qwen", task_prompt],
+            ["claude", "-p", task_prompt],
             capture_output=True, text=True,
             timeout=CALL_TIMEOUT_SECONDS,
         )
         output = result.stdout.strip()
     except subprocess.TimeoutExpired:
-        print(f"Qwen call {CALL_TIMEOUT_SECONDS}s ke baad bhi respond nahi hua - is iteration ko skip karo.")
+        print(f"Claude call {CALL_TIMEOUT_SECONDS}s ke baad bhi respond nahi hua - is iteration ko skip karo.")
         continue
 
-    print("\nQwen jawab:")
+    print("\nClaude jawab:")
     print(output)
 
     if "TASK COMPLETE" in output.upper():

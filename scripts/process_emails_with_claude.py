@@ -1,9 +1,9 @@
-# process_emails_with_qwen.py - Processing daemon for Needs_Action.
+# process_emails_with_claude.py - Processing daemon for Needs_Action.
 #
-# Reads each item in Needs_Action, asks Qwen for a plan, and files the
-# result per Company_Handbook.md: confident plans go to Done, anything
-# under the confidence threshold is escalated to Pending_Approval for a
-# human to check instead of being auto-completed.
+# Reads each item in Needs_Action, asks the Claude Code CLI for a plan, and
+# files the result per Company_Handbook.md: confident plans go to Done,
+# anything under the confidence threshold is escalated to Pending_Approval
+# for a human to check instead of being auto-completed.
 import re
 import time
 import logging
@@ -23,7 +23,7 @@ for d in (NEEDS_ACTION, PLANS, DONE, PENDING_APPROVAL):
     d.mkdir(exist_ok=True)
 
 CHECK_INTERVAL = 300  # seconds between sweeps of Needs_Action
-QWEN_TIMEOUT = 120  # seconds per Qwen call
+CLAUDE_TIMEOUT = 120  # seconds per Claude call
 CONFIDENCE_THRESHOLD = 80  # per Company_Handbook.md
 
 CONFIDENCE_RE = re.compile(r"CONFIDENCE:\s*(\d+)", re.IGNORECASE)
@@ -39,7 +39,7 @@ def process_file(file: Path):
         "REASON: <ek line, especially agar confidence kam hai>"
     )
 
-    result = subprocess.run(["qwen", prompt], capture_output=True, text=True, timeout=QWEN_TIMEOUT)
+    result = subprocess.run(["claude", "-p", prompt], capture_output=True, text=True, timeout=CLAUDE_TIMEOUT)
     plan_text = result.stdout
 
     match = CONFIDENCE_RE.search(plan_text)
@@ -69,7 +69,7 @@ def run():
                 try:
                     process_file(file)
                 except subprocess.TimeoutExpired:
-                    logger.error(f"{file.name}: Qwen call {QWEN_TIMEOUT}s ke baad bhi timeout - agli cycle mein retry hoga")
+                    logger.error(f"{file.name}: Claude call {CLAUDE_TIMEOUT}s ke baad bhi timeout - agli cycle mein retry hoga")
                 except Exception as e:
                     logger.error(f"{file.name}: processing failed: {e}", exc_info=True)
         except Exception as e:

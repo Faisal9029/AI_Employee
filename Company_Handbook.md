@@ -22,8 +22,8 @@
    - If confidence < 80%
    - If human approval needed
    - Add clear reason for escalation
-   - Implemented in `scripts/process_emails_with_qwen.py` - Qwen reports a
-     CONFIDENCE score per item; anything under 80% (or unreported) moves to
+   - Implemented in `scripts/process_emails_with_claude.py` - Claude reports
+     a CONFIDENCE score per item; anything under 80% (or unreported) moves to
      Pending_Approval instead of Done
 
 ---

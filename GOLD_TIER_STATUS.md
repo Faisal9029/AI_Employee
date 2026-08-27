@@ -268,20 +268,24 @@ priority order (stabilize before adding new channels):
 
 1. **Crash recovery** - `scripts/supervisor.py` launches
    `gmail_watcher.py`, `whatsapp_watcher.py`, and
-   `process_emails_with_qwen.py` together and restarts any that crash
+   `process_emails_with_claude.py` together and restarts any that crash
    (with backoff, and gives up after 5 crashes in 5 minutes instead of
    looping forever). `start_watchers.sh` now calls it.
 2. **Health alerting** - both watchers track consecutive errors and write
    `logs/<Watcher>_alert.flag` after 5 in a row; the dashboard's
    `/api/dashboard` response now includes an `alerts` field surfacing
    these.
-3. **AI processing wired to run continuously** - `process_emails_with_qwen.py`
-   had a hardcoded, nonexistent vault path (`/mnt/d/AI_Employee/AI_Employee`)
-   so it silently did nothing. Fixed to resolve the real repo root, and
-   turned into a daemon that sweeps `Needs_Action` every 5 minutes instead
-   of requiring a manual one-off run.
+3. **AI processing wired to run continuously** - the original
+   `process_emails_with_qwen.py` had a hardcoded, nonexistent vault path
+   (`/mnt/d/AI_Employee/AI_Employee`) so it silently did nothing, and its
+   `qwen` CLI backend wasn't authenticated on this machine. Replaced with
+   `process_emails_with_claude.py`, which resolves the real repo root and
+   calls the (already-authenticated) Claude Code CLI (`claude -p`) instead.
+   Runs as a daemon that sweeps `Needs_Action` every 5 minutes instead of
+   requiring a manual one-off run. `ralph_loop.py` was switched to `claude`
+   for the same reason.
 4. **Confidence-based escalation implemented** - per `Company_Handbook.md`,
-   items Qwen is under 80% confident about (or that don't report a
+   items Claude is under 80% confident about (or that don't report a
    confidence score at all) are now moved to `Pending_Approval` instead of
    `Done`, so uncertain automation gets a human check instead of silently
    completing.

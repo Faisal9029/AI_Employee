@@ -17,7 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = [
     "gmail_watcher.py",
     "whatsapp_watcher.py",
-    "process_emails_with_qwen.py",
+    "process_emails_with_claude.py",
 ]
 
 RESTART_BACKOFF_SECONDS = 10
